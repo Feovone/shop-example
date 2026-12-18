@@ -19,9 +19,10 @@ export function TopBar() {
           </a>
         </div>
 
-        <div className="flex items-center justify-center gap-1 text-gold-light flex-1">
+        <div className="flex flex-wrap items-center justify-center gap-x-1 text-gold-light flex-1 md:flex-[2] text-center">
           <Truck className="w-3 h-3" />
           <span className="font-medium">DARMOWA DOSTAWA OD {FREE_SHIPPING_THRESHOLD} ZŁ</span>
+          <span className="font-medium whitespace-nowrap">· STRONĘ WYKONAŁ OLEKSANDR SHEVCHENKO</span>
         </div>
 
         <div className="hidden md:flex items-center justify-end gap-4 flex-1">

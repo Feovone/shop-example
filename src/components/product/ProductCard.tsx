@@ -5,6 +5,7 @@ import Image from 'next/image';
 import { ShoppingCart, Bell } from 'lucide-react';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
+import { FavoriteButton } from './FavoriteButton';
 import { formatPrice } from '@/lib/utils';
 import { useCartStore } from '@/stores/cart-store';
 import type { Product } from '@/types';
@@ -20,16 +21,17 @@ export function ProductCard({ product }: ProductCardProps) {
   return (
     <div className="group relative flex flex-col h-full">
       <Link href={`/produkt/${product.slug}`} className="block">
-        <div className="relative aspect-square overflow-hidden bg-bg-secondary">
+        <div className="relative aspect-square overflow-hidden rounded-2xl bg-white">
           {mainImage && (
             <Image
               src={mainImage.url}
               alt={mainImage.alt || product.name}
               fill
               sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
-              className="object-cover transition-transform duration-300 group-hover:scale-105"
+              className="object-contain transition-transform duration-300 group-hover:scale-105"
             />
           )}
+          <div className="pointer-events-none absolute inset-0 rounded-2xl shadow-[inset_0_0_28px_14px_white]" />
 
           <div className="absolute top-2 left-2 flex flex-col gap-1">
             {product.isNew && <Badge variant="new" />}
@@ -37,6 +39,11 @@ export function ProductCard({ product }: ProductCardProps) {
             {product.compareAtPrice && <Badge variant="sale" />}
           </div>
         </div>
+      </Link>
+
+      <FavoriteButton productId={product.id} className="absolute top-2 right-2 z-10" />
+
+      <Link href={`/produkt/${product.slug}`} className="block">
 
         <div className="mt-3 space-y-1 flex-1">
           <p className="text-xs text-text-muted uppercase tracking-wide">Susetti</p>

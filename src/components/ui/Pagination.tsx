@@ -1,17 +1,21 @@
 'use client';
 
 import Link from 'next/link';
+import type { ReactNode } from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 interface PaginationProps {
   currentPage: number;
   totalPages: number;
-  baseUrl: string;
+  baseUrl?: string;
   searchParams?: Record<string, string>;
+  onPageChange?: (page: number) => void;
 }
 
-export function Pagination({ currentPage, totalPages, baseUrl, searchParams = {} }: PaginationProps) {
+const ITEM_CLASS = 'flex items-center justify-center w-9 h-9 rounded-sm text-sm transition-colors';
+
+export function Pagination({ currentPage, totalPages, baseUrl = '', searchParams = {}, onPageChange }: PaginationProps) {
   if (totalPages <= 1) return null;
 
   const getPageUrl = (page: number) => {
@@ -25,20 +29,27 @@ export function Pagination({ currentPage, totalPages, baseUrl, searchParams = {}
     return qs ? `${baseUrl}?${qs}` : baseUrl;
   };
 
+  const renderItem = (page: number, className: string, children: ReactNode, label?: string) =>
+    onPageChange ? (
+      <button type="button" onClick={() => onPageChange(page)} className={className} aria-label={label}>
+        {children}
+      </button>
+    ) : (
+      <Link href={getPageUrl(page)} className={className} aria-label={label}>
+        {children}
+      </Link>
+    );
+
   const pages = generatePageNumbers(currentPage, totalPages);
 
   return (
     <nav aria-label="Paginacja" className="flex items-center justify-center gap-1 mt-8">
-      <Link
-        href={getPageUrl(currentPage - 1)}
-        className={cn(
-          'flex items-center justify-center w-9 h-9 rounded-sm text-sm transition-colors',
-          currentPage <= 1 ? 'pointer-events-none opacity-30' : 'hover:bg-bg-secondary'
-        )}
-        aria-disabled={currentPage <= 1}
-      >
-        <ChevronLeft className="w-4 h-4" />
-      </Link>
+      {renderItem(
+        currentPage - 1,
+        cn(ITEM_CLASS, currentPage <= 1 ? 'pointer-events-none opacity-30' : 'hover:bg-bg-secondary'),
+        <ChevronLeft className="w-4 h-4" />,
+        'Poprzednia strona'
+      )}
 
       {pages.map((page, i) =>
         page === '...' ? (
@@ -46,29 +57,22 @@ export function Pagination({ currentPage, totalPages, baseUrl, searchParams = {}
             ...
           </span>
         ) : (
-          <Link
-            key={page}
-            href={getPageUrl(page as number)}
-            className={cn(
-              'flex items-center justify-center w-9 h-9 rounded-sm text-sm font-medium transition-colors',
-              page === currentPage ? 'bg-primary text-white' : 'hover:bg-bg-secondary'
+          <span key={page}>
+            {renderItem(
+              page,
+              cn(ITEM_CLASS, 'font-medium', page === currentPage ? 'bg-primary text-white' : 'hover:bg-bg-secondary'),
+              page
             )}
-          >
-            {page}
-          </Link>
+          </span>
         )
       )}
 
-      <Link
-        href={getPageUrl(currentPage + 1)}
-        className={cn(
-          'flex items-center justify-center w-9 h-9 rounded-sm text-sm transition-colors',
-          currentPage >= totalPages ? 'pointer-events-none opacity-30' : 'hover:bg-bg-secondary'
-        )}
-        aria-disabled={currentPage >= totalPages}
-      >
-        <ChevronRight className="w-4 h-4" />
-      </Link>
+      {renderItem(
+        currentPage + 1,
+        cn(ITEM_CLASS, currentPage >= totalPages ? 'pointer-events-none opacity-30' : 'hover:bg-bg-secondary'),
+        <ChevronRight className="w-4 h-4" />,
+        'Następna strona'
+      )}
     </nav>
   );
 }

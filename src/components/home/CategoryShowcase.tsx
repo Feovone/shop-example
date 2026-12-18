@@ -15,7 +15,7 @@ export function CategoryShowcase({ categories }: CategoryShowcaseProps) {
             <Link
               key={category.id}
               href={`/kategoria/${category.slug}`}
-              className="group relative aspect-[3/4] overflow-hidden bg-bg-secondary"
+              className="group relative aspect-[3/4] overflow-hidden rounded-2xl bg-bg-secondary"
             >
               {category.image && (
                 <Image
@@ -26,7 +26,7 @@ export function CategoryShowcase({ categories }: CategoryShowcaseProps) {
                   className="object-cover transition-transform duration-500 group-hover:scale-110"
                 />
               )}
-              <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent" />
+              <div className="absolute inset-0 bg-gradient-to-t from-black/45 via-black/10 via-35% to-transparent to-70%" />
               <div className="absolute bottom-0 left-0 right-0 p-4 md:p-6">
                 <h3 className="text-white font-serif text-lg md:text-xl font-semibold">
                   {category.name}

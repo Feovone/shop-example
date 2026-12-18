@@ -18,8 +18,8 @@ export default function HomePage() {
     <>
       <HeroBanner />
       <CategoryShowcase categories={mockCategories} />
-      <ProductSection title="Nowości" products={mockNewProducts} viewAllHref="/kategoria/nowosci" />
-      <ProductSection title="Bestsellery" products={mockBestsellers} viewAllHref="/kategoria/bestsellery" />
+      <ProductSection title="Nowości" products={mockNewProducts.slice(0, 4)} viewAllHref="/kategoria/nowosci" />
+      <ProductSection title="Bestsellery" products={mockBestsellers.slice(0, 4)} viewAllHref="/kategoria/bestsellery" />
       <CollectionBanner collection={mockCollections[0]} />
       <ProductSection title="Polecane produkty" products={mockFeaturedProducts} />
       <BlogSection articles={mockArticles} />

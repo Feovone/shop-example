@@ -6,6 +6,8 @@ import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/Button';
 import type { FilterGroup, ActiveFilters } from '@/types';
 
+const VISIBLE_VALUES = 6;
+
 interface FilterSidebarProps {
   filterGroups: FilterGroup[];
   activeFilters: ActiveFilters;
@@ -69,6 +71,9 @@ function FilterGroupSection({
   onToggle: (valueSlug: string) => void;
 }) {
   const [expanded, setExpanded] = useState(true);
+  const [showAll, setShowAll] = useState(false);
+  const hiddenCount = group.values.length - VISIBLE_VALUES;
+  const values = showAll ? group.values : group.values.slice(0, VISIBLE_VALUES);
 
   return (
     <div className="border-b border-border-light py-4">
@@ -81,8 +86,8 @@ function FilterGroupSection({
       </button>
 
       {expanded && (
-        <div className="mt-3 space-y-2 max-h-48 overflow-y-auto">
-          {group.values.map((fv) => {
+        <div className="mt-3 space-y-2">
+          {values.map((fv) => {
             const isActive = activeValues.includes(fv.value.slug);
             return (
               <label key={fv.value.slug} className="flex items-center gap-2 cursor-pointer">
@@ -97,6 +102,15 @@ function FilterGroupSection({
               </label>
             );
           })}
+          {hiddenCount > 0 && (
+            <button
+              type="button"
+              onClick={() => setShowAll(!showAll)}
+              className="text-xs font-medium text-gold hover:underline"
+            >
+              {showAll ? 'Pokaż mniej' : `Pokaż więcej (${hiddenCount})`}
+            </button>
+          )}
         </div>
       )}
     </div>

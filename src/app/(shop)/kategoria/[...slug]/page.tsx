@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { Suspense } from 'react';
 import { CategoryPageClient } from './CategoryPageClient';
 import { mainNavigation } from '@/config/navigation';
 import type { NavigationItem } from '@/types';
@@ -40,5 +41,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function CategoryPage({ params }: Props) {
   const { slug } = await params;
 
-  return <CategoryPageClient slug={slug.join('/')} searchParams={{}} />;
+  return (
+    <Suspense>
+      <CategoryPageClient slug={slug.join('/')} />
+    </Suspense>
+  );
 }

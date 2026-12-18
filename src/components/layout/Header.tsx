@@ -5,6 +5,7 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { Search, Heart, User, ShoppingBag, Menu, X } from 'lucide-react';
 import { useCartStore } from '@/stores/cart-store';
+import { useFavoriteIds } from '@/stores/favorites-store';
 import { MegaMenu } from './MegaMenu';
 import { MobileMenu } from './MobileMenu';
 import { formatPrice, asset } from '@/lib/utils';
@@ -16,6 +17,7 @@ export function Header() {
   const [mounted, setMounted] = useState(false);
   const itemCount = useCartStore((s) => s.getItemCount());
   const subtotal = useCartStore((s) => s.getSubtotal());
+  const favoriteCount = useFavoriteIds().length;
 
   useEffect(() => { setMounted(true); }, []);
 
@@ -27,7 +29,7 @@ export function Header() {
   };
 
   return (
-    <header className="sticky top-0 z-50 bg-white border-b border-border">
+    <header className="sticky top-0 z-50 bg-white border-b border-border after:pointer-events-none after:absolute after:inset-x-0 after:top-full after:h-16 after:bg-gradient-to-b after:from-black/10 after:via-black/[0.03] after:to-transparent">
       <div className="mx-auto max-w-7xl px-4">
         <div className="flex items-center h-16 md:h-20">
           <div className="flex items-center gap-2 flex-1">
@@ -78,8 +80,13 @@ export function Header() {
               <Search className="w-5 h-5" />
             </button>
 
-            <Link href="/konto/ulubione" className="hidden md:flex p-2 hover:text-gold transition-colors" aria-label="Ulubione">
+            <Link href="/konto/ulubione" className="relative hidden md:flex p-2 hover:text-gold transition-colors" aria-label="Ulubione">
               <Heart className="w-5 h-5" />
+              {favoriteCount > 0 && (
+                <span className="absolute -top-1 -right-1 w-5 h-5 bg-gold text-white text-xs rounded-full flex items-center justify-center font-medium">
+                  {favoriteCount}
+                </span>
+              )}
             </Link>
 
             <Link href="/logowanie" className="hidden md:flex p-2 hover:text-gold transition-colors" aria-label="Konto">

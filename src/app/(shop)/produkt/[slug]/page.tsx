@@ -1,10 +1,13 @@
 import type { Metadata } from 'next';
+import { notFound } from 'next/navigation';
 import { ProductPageClient } from './ProductPageClient';
-import { mockDetailProduct, mockAllProducts, mockBestsellers } from '@/lib/mock-data';
+import { mockAllProducts, getRelatedProducts } from '@/lib/mock-data';
 
 type Props = {
   params: Promise<{ slug: string }>;
 };
+
+const findProduct = (slug: string) => mockAllProducts.find((p) => p.slug === slug);
 
 export async function generateStaticParams() {
   return mockAllProducts.map((p) => ({ slug: p.slug }));
@@ -12,13 +15,15 @@ export async function generateStaticParams() {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
-  const product = mockAllProducts.find((p) => p.slug === slug) ?? mockDetailProduct;
+  const product = findProduct(slug);
+  if (!product) return {};
+  const description = product.description.slice(0, 160) || `${product.name} - kup w sklepie Susetti`;
   return {
     title: product.name,
-    description: product.description || `${product.name} - kup w sklepie Susetti`,
+    description,
     openGraph: {
       title: product.name,
-      description: product.description || `${product.name} - kup w sklepie Susetti`,
+      description,
       images: product.images[0]?.url ? [product.images[0].url] : [],
     },
   };
@@ -26,12 +31,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function ProductPage({ params }: Props) {
   const { slug } = await params;
-  const found = mockAllProducts.find((p) => p.slug === slug);
-  const product = found
-    ? { ...mockDetailProduct, ...found, images: mockDetailProduct.images, attributes: mockDetailProduct.attributes, reviews: mockDetailProduct.reviews, description: mockDetailProduct.description }
-    : mockDetailProduct;
+  const product = findProduct(slug);
+  if (!product) notFound();
 
-  const related = mockBestsellers.slice(0, 4);
-
-  return <ProductPageClient product={{ ...product, relatedProducts: related }} />;
+  return <ProductPageClient product={{ ...product, relatedProducts: getRelatedProducts(product) }} />;
 }

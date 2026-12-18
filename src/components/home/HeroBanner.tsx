@@ -5,7 +5,7 @@ import { asset } from '@/lib/utils';
 
 export function HeroBanner() {
   return (
-    <section className="relative overflow-hidden min-h-[400px] md:min-h-[500px] lg:min-h-[600px]">
+    <section className="relative overflow-hidden flex min-h-[calc(100svh-97px)] md:min-h-[calc(100svh-156px)]">
       <Image
         src={asset('/images/hero-banner.webp')}
         alt="Niepowtarzalna biżuteria Susetti"
@@ -15,7 +15,7 @@ export function HeroBanner() {
         sizes="100vw"
       />
       <div className="absolute inset-0 bg-gradient-to-r from-black/70 via-black/40 to-transparent" />
-      <div className="relative mx-auto max-w-7xl px-4 py-16 md:py-24 lg:py-32 flex items-center min-h-[400px] md:min-h-[500px] lg:min-h-[600px]">
+      <div className="relative w-full mx-auto max-w-7xl px-4 py-16 flex items-center">
         <div className="max-w-2xl">
           <h1 className="text-4xl md:text-5xl lg:text-6xl font-serif font-bold leading-tight text-white">
             Niepowtarzalna biżuteria na każdą okazję!

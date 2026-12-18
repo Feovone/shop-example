@@ -289,6 +289,9 @@ export const mainNavigation: NavigationItem[] = [
   {
     label: 'KOMPLETY',
     href: '/kategoria/komplety',
+    children: [
+      { label: 'Komplety srebrne', href: '/kategoria/komplety/komplety-srebrne' },
+    ],
   },
   {
     label: 'DEWOCJONALIA',

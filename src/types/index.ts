@@ -22,8 +22,15 @@ export interface Product {
   collections: Collection[];
   relatedProducts: Product[];
   reviews: Review[];
+  options: ProductOption[];
+  categoryPath: string[];
   metaTitle: string | null;
   metaDescription: string | null;
+}
+
+export interface ProductOption {
+  name: string;
+  values: string[];
 }
 
 export interface ProductImage {

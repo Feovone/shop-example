@@ -4,13 +4,14 @@ import { useSearchParams } from 'next/navigation';
 import { Suspense } from 'react';
 import { Breadcrumbs } from '@/components/layout/Breadcrumbs';
 import { ProductGrid } from '@/components/product/ProductGrid';
-import { mockNewProducts } from '@/lib/mock-data';
+import { mockAllProducts } from '@/lib/mock-data';
 
 function SearchContent() {
   const searchParams = useSearchParams();
   const query = searchParams.get('q') ?? '';
 
-  const results = query ? mockNewProducts : [];
+  const needle = query.trim().toLowerCase();
+  const results = needle ? mockAllProducts.filter((p) => p.name.toLowerCase().includes(needle)) : [];
 
   return (
     <div className="mx-auto max-w-7xl px-4 pb-12">

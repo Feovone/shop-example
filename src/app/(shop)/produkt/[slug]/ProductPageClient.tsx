@@ -2,58 +2,45 @@
 
 import { useState } from 'react';
 import Image from 'next/image';
-import { Heart, Share2, Mail, ShoppingCart, Bell, Minus, Plus } from 'lucide-react';
+import { Heart, Share2, ShoppingCart, Bell, Minus, Plus } from 'lucide-react';
 import { Breadcrumbs } from '@/components/layout/Breadcrumbs';
 import { Button } from '@/components/ui/Button';
 import { Badge } from '@/components/ui/Badge';
 import { StarRating } from '@/components/ui/StarRating';
 import { TrustBadges } from '@/components/home/TrustBadges';
 import { ProductGrid } from '@/components/product/ProductGrid';
-import { formatPrice, asset } from '@/lib/utils';
+import { FavoriteButton } from '@/components/product/FavoriteButton';
+import { ZoomImage } from '@/components/product/ZoomImage';
+import { formatPrice, slugify } from '@/lib/utils';
 import { useCartStore } from '@/stores/cart-store';
+import { useFavoriteIds, useFavoritesStore } from '@/stores/favorites-store';
 import type { Product } from '@/types';
 
 interface ProductPageClientProps {
   product: Product;
 }
 
-const mockVariants = [
-  {
-    name: 'Rozmiar',
-    options: [
-      { label: 'R12', slug: 'r12', available: true },
-      { label: 'R14', slug: 'r14', available: true },
-      { label: 'R16', slug: 'r16', available: true },
-      { label: 'R17', slug: 'r17', available: true },
-      { label: 'R18', slug: 'r18', available: false },
-      { label: 'R20', slug: 'r20', available: true },
-    ],
-  },
-  {
-    name: 'Kolor',
-    options: [
-      { label: 'Srebro', slug: 'srebro', available: true },
-      { label: 'Pozłacane', slug: 'pozlacane', available: true },
-      { label: 'Oksydowane', slug: 'oksydowane', available: true },
-    ],
-  },
-];
+function categoryBreadcrumbs(path: string[]) {
+  return path
+    .filter((name, i) => name !== path[i - 1])
+    .map((name, i, all) => ({
+      label: name.charAt(0) + name.slice(1).toLowerCase(),
+      href: '/kategoria/' + all.slice(0, i + 1).map(slugify).join('/'),
+    }));
+}
 
 export function ProductPageClient({ product }: ProductPageClientProps) {
   const [selectedImageIndex, setSelectedImageIndex] = useState(0);
   const [quantity, setQuantity] = useState(1);
-  const [selectedVariants, setSelectedVariants] = useState<Record<string, string>>({
-    'Rozmiar': 'r17',
-    'Kolor': 'srebro',
-  });
+  const [selectedVariants, setSelectedVariants] = useState<Record<string, string>>({});
   const [reviewRating, setReviewRating] = useState(0);
   const [reviewName, setReviewName] = useState('');
   const [reviewContent, setReviewContent] = useState('');
   const addItem = useCartStore((s) => s.addItem);
+  const isFavorite = useFavoriteIds().includes(product.id);
+  const toggleFavorite = useFavoritesStore((s) => s.toggle);
 
-  const images = product.images.length > 0
-    ? product.images
-    : [{ id: '0', url: asset('/images/products/new/2-pierscionek-lisc.webp'), alt: product.name, position: 0, isMain: true }];
+  const images = product.images;
 
   const avgRating = product.reviews.length > 0
     ? product.reviews.reduce((sum, r) => sum + r.rating, 0) / product.reviews.length
@@ -61,22 +48,16 @@ export function ProductPageClient({ product }: ProductPageClientProps) {
 
   return (
     <div className="mx-auto max-w-7xl px-4 pb-12">
-      <Breadcrumbs items={[
-        { label: 'Biżuteria Srebrna', href: '/kategoria/bizuteria-srebrna' },
-        { label: product.name },
-      ]} />
+      <Breadcrumbs items={[...categoryBreadcrumbs(product.categoryPath), { label: product.name }]} />
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-8 md:gap-12 mt-4">
         <div>
-          <div className="relative aspect-square bg-bg-secondary overflow-hidden">
-            <Image
+          <div className="relative aspect-square bg-white">
+            <ZoomImage
               src={images[selectedImageIndex].url}
               alt={images[selectedImageIndex].alt || product.name}
-              fill
-              sizes="(max-width: 768px) 100vw, 50vw"
-              className="object-cover"
-              priority
             />
+            <FavoriteButton productId={product.id} className="absolute top-3 right-3 w-11 h-11" />
             <div className="absolute top-3 left-3 flex flex-col gap-1">
               {product.isNew && <Badge variant="new" />}
               {product.isBestseller && <Badge variant="bestseller" />}
@@ -93,7 +74,7 @@ export function ProductPageClient({ product }: ProductPageClientProps) {
                     i === selectedImageIndex ? 'border-gold' : 'border-transparent'
                   }`}
                 >
-                  <Image src={img.url} alt={img.alt} fill sizes="64px" className="object-cover" />
+                  <Image src={img.url} alt={img.alt} fill sizes="64px" className="object-contain bg-white" />
                 </button>
               ))}
             </div>
@@ -125,26 +106,23 @@ export function ProductPageClient({ product }: ProductPageClientProps) {
           </div>
 
           <div className="mt-6 space-y-4">
-            {mockVariants.map((variant) => (
+            {product.options.map((variant) => (
               <div key={variant.name}>
                 <p className="text-sm text-text-muted mb-2">
-                  {variant.name}: <span className="font-medium text-text">{variant.options.find((o) => o.slug === selectedVariants[variant.name])?.label}</span>
+                  {variant.name}: <span className="font-medium text-text">{selectedVariants[variant.name] ?? 'wybierz'}</span>
                 </p>
                 <div className="flex flex-wrap gap-2">
-                  {variant.options.map((option) => (
+                  {variant.values.map((value) => (
                     <button
-                      key={option.slug}
-                      disabled={!option.available}
-                      onClick={() => setSelectedVariants((prev) => ({ ...prev, [variant.name]: option.slug }))}
+                      key={value}
+                      onClick={() => setSelectedVariants((prev) => ({ ...prev, [variant.name]: value }))}
                       className={`min-w-[3rem] h-9 px-3 border rounded text-sm font-medium transition-colors ${
-                        selectedVariants[variant.name] === option.slug
+                        selectedVariants[variant.name] === value
                           ? 'border-gold bg-gold/10 text-gold'
-                          : option.available
-                            ? 'border-border hover:border-gold/50 text-text'
-                            : 'border-border-light text-text-muted line-through cursor-not-allowed opacity-50'
+                          : 'border-border hover:border-gold/50 text-text'
                       }`}
                     >
-                      {option.label}
+                      {value}
                     </button>
                   ))}
                 </div>
@@ -208,8 +186,12 @@ export function ProductPageClient({ product }: ProductPageClientProps) {
           )}
 
           <div className="mt-4 flex items-center gap-4">
-            <button className="flex items-center gap-1.5 text-sm text-text-light hover:text-gold transition-colors">
-              <Heart className="w-4 h-4" /> Dodaj do ulubionych
+            <button
+              onClick={() => toggleFavorite(product.id)}
+              className="flex items-center gap-1.5 text-sm text-text-light hover:text-gold transition-colors"
+            >
+              <Heart className={`w-4 h-4 text-gold ${isFavorite ? 'fill-gold' : ''}`} />
+              {isFavorite ? 'W ulubionych' : 'Dodaj do ulubionych'}
             </button>
             <button className="flex items-center gap-1.5 text-sm text-text-light hover:text-gold transition-colors">
               <Share2 className="w-4 h-4" /> Poleć znajomemu
@@ -219,7 +201,7 @@ export function ProductPageClient({ product }: ProductPageClientProps) {
           {product.description && (
             <div className="mt-8 border-t border-border pt-6">
               <h2 className="font-semibold mb-3">Opis</h2>
-              <div className="text-sm text-text-light leading-relaxed">
+              <div className="text-sm text-text-light leading-relaxed whitespace-pre-line">
                 {product.description}
               </div>
             </div>
